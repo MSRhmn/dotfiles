@@ -8,12 +8,6 @@ echo "✔ GNOME clock set to show weekday"
 echo "➤ To set the default terminal editor (e.g. nano, vim), you'll now be prompted:"
 sudo update-alternatives --config editor
 
-# === Enable Scrollable Tab Strip for Chromium-based browsers (manual flag) ===
-echo "🔧 Open your Chromium/Chrome-based browser and go to the following URL:"
-echo "    chrome://flags/#scrollable-tabstrip"
-echo "Then enable: Scrollable TabStrip"
-echo
-
 # === Microsoft Edge: Enable Scrollable Tab Strip (autostart config) ===
 EDGE_DESKTOP_FILE="/usr/share/applications/microsoft-edge.desktop"
 if [ -f "$EDGE_DESKTOP_FILE" ]; then
