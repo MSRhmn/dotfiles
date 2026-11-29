@@ -53,6 +53,12 @@ After setup on Ubuntu GNOME, run `~/bin/ubuntu_script.sh` to apply the desktop
 preferences in the script. It sets the clock to show the weekday and the dock
 to minimize windows on click, and prompts you to choose the default editor.
 
+## Checks
+
+Run `./tests/test_dotfiles.sh` to check the `ff` search behavior and symlink
+setup. The tests use fake search commands and a temporary home directory; they
+do not install packages or change your actual home configuration.
+
 ## Git identity and signing
 
 The tracked `.gitconfig` loads personal settings from `~/.gitconfig.local`.
