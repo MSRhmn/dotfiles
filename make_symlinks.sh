@@ -36,7 +36,7 @@ link_file() {
 
 # Link setup scripts in ~/bin.
 mkdir -p "${HOME}/bin"
-for script in "install_script.sh" "update_script.sh"; do
+for script in "install_script.sh" "update_script.sh" "ubuntu_script.sh"; do
   link_file "${DOTFILES_DIR}/${script}" "${HOME}/bin/${script}"
 done
 

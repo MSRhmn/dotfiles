@@ -49,6 +49,10 @@ Run `install_script.sh` to install the listed desktop and development tools.
 Run `update_script.sh` for system and Node.js updates. Spotify is optional; opt
 in by running the installer with `INSTALL_SPOTIFY=1`.
 
+After setup on Ubuntu GNOME, run `~/bin/ubuntu_script.sh` to apply the desktop
+preferences in the script. It sets the clock to show the weekday and the dock
+to minimize windows on click, and prompts you to choose the default editor.
+
 ## Git identity and signing
 
 The tracked `.gitconfig` loads personal settings from `~/.gitconfig.local`.
