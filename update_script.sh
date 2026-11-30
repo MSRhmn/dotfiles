@@ -45,6 +45,10 @@ sudo apt autoclean -y
 if [ -d "$HOME/.nvm" ]; then
     export NVM_DIR="$HOME/.nvm"
 
+    echo "Updating NVM..."
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh |
+        NVM_DIR="$NVM_DIR" PROFILE=/dev/null bash
+
     [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
     echo "Updating Node.js (LTS)..."

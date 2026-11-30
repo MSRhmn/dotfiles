@@ -210,16 +210,22 @@ echo "=== Mozilla Firefox installation verified ==="
 # === Install nvm (Node Version Manager) ===
 export NVM_DIR="$HOME/.nvm"
 
-if [ ! -d "$NVM_DIR" ]; then
+if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
   echo "Installing nvm..."
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh |
+    NVM_DIR="$NVM_DIR" PROFILE=/dev/null bash
 else
   echo "nvm is already installed."
 fi
 
 # Load nvm from its standard per-user location.
 # shellcheck disable=SC1090
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  . "$NVM_DIR/nvm.sh"
+else
+  echo "NVM installation did not create $NVM_DIR/nvm.sh." >&2
+  exit 1
+fi
 
 # Install Node.js LTS version if not already installed
 if ! command -v node >/dev/null 2>&1; then

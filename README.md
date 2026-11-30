@@ -46,8 +46,8 @@ are left in place. The backup directory is created on every run; a timestamped
 backup folder is created only when there is something to preserve.
 
 Run `install_script.sh` to install the listed desktop and development tools.
-Run `update_script.sh` for system and Node.js updates. Spotify is optional; opt
-in by running the installer with `INSTALL_SPOTIFY=1`.
+Run `update_script.sh` for system, NVM, and Node.js updates. Spotify is
+optional; opt in by running the installer with `INSTALL_SPOTIFY=1`.
 
 After setup on Ubuntu GNOME, run `~/bin/ubuntu_script.sh` to apply the desktop
 preferences in the script. It sets the clock to show the weekday and the dock
