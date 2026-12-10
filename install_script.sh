@@ -24,8 +24,17 @@ PACKAGES=(
   dos2unix
   usb-creator-gtk
   fonts-firacode
+  fonts-beng
+  fonts-beng-extra
   fonts-lohit-beng-bengali
+  hunspell-bn
+  hyphen-bn
   ibus-avro
+  language-pack-bn
+  language-pack-bn-base
+  language-pack-gnome-bn
+  language-pack-gnome-bn-base
+  libreoffice-l10n-bn
   mpv
   vlc
   keepassxc
