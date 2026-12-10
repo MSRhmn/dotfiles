@@ -24,6 +24,8 @@ PACKAGES=(
   dos2unix
   usb-creator-gtk
   fonts-firacode
+  fonts-inter
+  fonts-jetbrains-mono
   fonts-beng
   hunspell-bn
   hyphen-bn
