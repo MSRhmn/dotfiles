@@ -70,6 +70,41 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
+# === Install Source Serif 4 ===
+SOURCE_SERIF_VERSION="4.005R"
+SOURCE_SERIF_FONT_DIR="$HOME/.local/share/fonts/source-serif-4"
+SOURCE_SERIF_MARKER="$SOURCE_SERIF_FONT_DIR/.installed-version"
+
+if [[ ! -f "$SOURCE_SERIF_MARKER" ]] ||
+  [[ "$(<"$SOURCE_SERIF_MARKER")" != "$SOURCE_SERIF_VERSION" ]]; then
+  SOURCE_SERIF_TMP_DIR=$(mktemp -d)
+  SOURCE_SERIF_ARCHIVE="$SOURCE_SERIF_TMP_DIR/source-serif.zip"
+  SOURCE_SERIF_URL="https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip"
+
+  echo "Installing Source Serif $SOURCE_SERIF_VERSION..."
+  curl -fL "$SOURCE_SERIF_URL" -o "$SOURCE_SERIF_ARCHIVE"
+  unzip -q "$SOURCE_SERIF_ARCHIVE" -d "$SOURCE_SERIF_TMP_DIR"
+
+  mapfile -d '' SOURCE_SERIF_TTF_FILES < <(
+    find "$SOURCE_SERIF_TMP_DIR" -type f -name '*.ttf' -print0
+  )
+  if ((${#SOURCE_SERIF_TTF_FILES[@]} == 0)); then
+    echo "Error: no TTF files found in the Source Serif archive." >&2
+    exit 1
+  fi
+
+  install -d "$SOURCE_SERIF_FONT_DIR"
+  install -m 0644 "${SOURCE_SERIF_TTF_FILES[@]}" "$SOURCE_SERIF_FONT_DIR/"
+  printf '%s\n' "$SOURCE_SERIF_VERSION" >"$SOURCE_SERIF_MARKER"
+  rm -rf -- "$SOURCE_SERIF_TMP_DIR"
+
+  if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$SOURCE_SERIF_FONT_DIR"
+  fi
+else
+  echo "Source Serif $SOURCE_SERIF_VERSION is already installed."
+fi
+
 # === Install OBS Studio ===
 # OBS publishes an official PPA for Ubuntu 26.04 and newer. Older supported
 # Ubuntu releases use the package from their own archive.
