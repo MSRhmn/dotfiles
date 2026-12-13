@@ -2,12 +2,47 @@
 
 set -euo pipefail
 
+INSTALL_PROFILE="full"
+while (($#)); do
+  case "$1" in
+    --profile)
+      if (($# < 2)); then
+        echo "Error: --profile requires either 'light' or 'full'." >&2
+        exit 2
+      fi
+      INSTALL_PROFILE="$2"
+      shift 2
+      ;;
+    --help|-h)
+      cat <<'EOF'
+Usage: ./install_script.sh [--profile light|full]
+
+Profiles:
+  light  Install core terminal, Python, fonts, browser, and desktop task manager.
+  full   Install the complete application setup (default).
+EOF
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown option '$1'." >&2
+      echo "Usage: ./install_script.sh [--profile light|full]" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ "$INSTALL_PROFILE" != "light" && "$INSTALL_PROFILE" != "full" ]]; then
+  echo "Error: profile must be either 'light' or 'full'." >&2
+  exit 2
+fi
+
 echo "=== Starting System Setup ==="
+echo "Selected profile: $INSTALL_PROFILE"
 sudo apt update
 . /etc/os-release
 
-# Core packages
-DESKTOP_ENV=$(echo "${XDG_CURRENT_DESKTOP:-}" | tr '[:upper:]' '[:lower:]')
+# Detect the running desktop session, including common Xubuntu session names.
+DESKTOP_ENV=$(printf '%s %s' "${XDG_CURRENT_DESKTOP:-}" "${DESKTOP_SESSION:-}" | tr '[:upper:]' '[:lower:]')
 
 PACKAGES=(
   ca-certificates
@@ -30,12 +65,6 @@ PACKAGES=(
   hunspell-bn
   hyphen-bn
   ibus-avro
-  mpv
-  vlc
-  keepassxc
-  deja-dup
-  libreoffice
-  qbittorrent
   wget
   tmux
   htop
@@ -43,23 +72,38 @@ PACKAGES=(
   rclone
   fd-find
   fzf
-  mediainfo
   bat
   ncdu
   zip
   unzip
-  gnome-system-monitor
-  gparted
 )
 
-if [[ "$DESKTOP_ENV" == *gnome* ]]; then
+if [[ "$INSTALL_PROFILE" == "full" ]]; then
   PACKAGES+=(
-    gnome-tweaks
-    gnome-calendar
+    mpv
+    vlc
+    keepassxc
+    deja-dup
+    libreoffice
+    qbittorrent
+    mediainfo
+    gparted
   )
 fi
 
-echo "=== Installing Base Packages ==="
+if [[ "$DESKTOP_ENV" == *gnome* ]]; then
+  if [[ "$INSTALL_PROFILE" == "full" ]]; then
+    PACKAGES+=(
+      gnome-system-monitor
+      gnome-tweaks
+      gnome-calendar
+    )
+  fi
+elif [[ "$DESKTOP_ENV" == *xfce* || "$DESKTOP_ENV" == *xubuntu* ]]; then
+  PACKAGES+=(xfce4-taskmanager)
+fi
+
+echo "=== Installing $INSTALL_PROFILE Profile Packages ==="
 
 for pkg in "${PACKAGES[@]}"; do
   if dpkg -s "$pkg" >/dev/null 2>&1; then
@@ -105,6 +149,7 @@ else
   echo "Source Serif $SOURCE_SERIF_VERSION is already installed."
 fi
 
+if [[ "$INSTALL_PROFILE" == "full" ]]; then
 # === Install OBS Studio ===
 # OBS publishes an official PPA for Ubuntu 26.04 and newer. Older supported
 # Ubuntu releases use the package from their own archive.
@@ -195,6 +240,7 @@ if ! command -v brave-browser >/dev/null 2>&1; then
 else
   echo "Brave already installed."
 fi
+fi
 
 # === Install Firefox from Mozilla APT Repository ===
 
@@ -246,6 +292,7 @@ sudo apt-mark manual firefox
 
 echo "=== Mozilla Firefox installation verified ==="
 
+if [[ "$INSTALL_PROFILE" == "full" ]]; then
 # === Install nvm (Node Version Manager) ===
 export NVM_DIR="$HOME/.nvm"
 
@@ -512,6 +559,9 @@ if [[ "${INSTALL_SPOTIFY:-0}" == "1" ]]; then
   fi
 else
   echo "Skipping optional Spotify installation. Set INSTALL_SPOTIFY=1 to opt in."
+fi
+else
+  echo "Skipping optional applications and development tools for the light profile."
 fi
 
 # Clean up unused packages
