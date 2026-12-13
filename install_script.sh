@@ -105,14 +105,21 @@ fi
 
 echo "=== Installing $INSTALL_PROFILE Profile Packages ==="
 
+MISSING_PACKAGES=()
 for pkg in "${PACKAGES[@]}"; do
   if dpkg -s "$pkg" >/dev/null 2>&1; then
     echo "$pkg is already installed."
   else
     echo "Installing $pkg..."
-    sudo apt install -y "$pkg"
+    MISSING_PACKAGES+=("$pkg")
   fi
 done
+
+if ((${#MISSING_PACKAGES[@]} > 0)); then
+  sudo apt install -y "${MISSING_PACKAGES[@]}"
+else
+  echo "All $INSTALL_PROFILE profile packages are already installed."
+fi
 
 # === Install Source Serif 4 ===
 SOURCE_SERIF_VERSION="4.005R"
