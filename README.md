@@ -6,7 +6,7 @@ tools for Python and Django development.
 
 ## Environment
 
-- Ubuntu Desktop with Bash and GNOME
+- Ubuntu with Bash and either GNOME or XFCE
 - VS Code for development; `vi` for terminal editing
 - Python 3, `pip`, `venv`, and Black for Python projects
 
@@ -46,9 +46,22 @@ under `~/.dotfiles-backup/` before creating the symlink. Correct existing links
 are left in place. The backup directory is created on every run; a timestamped
 backup folder is created only when there is something to preserve.
 
-Run `install_script.sh` to install the listed desktop and development tools.
+Run `install_script.sh` to install the listed tools. It uses the `full` profile
+by default, which installs the complete application setup. For a lighter setup
+such as an XFCE laptop, run:
+
+```bash
+./install_script.sh --profile light
+```
+
+The `light` profile installs the core terminal and Python tools, fonts, Firefox,
+and the XFCE task manager when it detects XFCE or Xubuntu. Use
+`./install_script.sh --profile full` to select the full setup explicitly. A
+profile controls what the installer adds; switching to `light` does not remove
+applications installed by an earlier full run.
+
 Run `update_script.sh` for system, NVM, and Node.js updates. Spotify is
-optional; opt in by running the installer with `INSTALL_SPOTIFY=1`.
+optional; opt in by running the full installer with `INSTALL_SPOTIFY=1`.
 
 After setup on Ubuntu GNOME, run `~/bin/ubuntu_script.sh` to apply the desktop
 preferences in the script. It sets the clock to show the weekday and the dock
