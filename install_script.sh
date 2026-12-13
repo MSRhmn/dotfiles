@@ -275,6 +275,10 @@ Pin-Priority: 1000
 Package: firefox
 Pin: release o=Ubuntu
 Pin-Priority: -1
+
+Package: thunderbird
+Pin: release o=Ubuntu
+Pin-Priority: -1
 EOF
 
 sudo apt update
@@ -293,6 +297,51 @@ sudo apt-mark manual firefox
 echo "=== Mozilla Firefox installation verified ==="
 
 if [[ "$INSTALL_PROFILE" == "full" ]]; then
+# === Install Thunderbird from Mozilla APT Repository ===
+# Use Mozilla's dedicated Thunderbird APT suite and block Ubuntu's Snap
+# transition package before removing any installed Thunderbird Snap.
+if dpkg --compare-versions "$VERSION_ID" ge 26.04; then
+  sudo rm -f /etc/apt/sources.list.d/thunderbird.list
+  cat <<EOF | sudo tee /etc/apt/sources.list.d/thunderbird.sources >/dev/null
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: thunderbird-deb
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
+EOF
+else
+  sudo rm -f /etc/apt/sources.list.d/thunderbird.sources
+  echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt thunderbird-deb main" |
+    sudo tee /etc/apt/sources.list.d/thunderbird.list >/dev/null
+fi
+
+sudo apt update
+
+THUNDERBIRD_POLICY=$(apt-cache policy thunderbird)
+THUNDERBIRD_CANDIDATE=$(awk '/Candidate:/ { print $2; exit }' <<<"$THUNDERBIRD_POLICY")
+if [[ -z "$THUNDERBIRD_CANDIDATE" || "$THUNDERBIRD_CANDIDATE" == "(none)" ]] ||
+  ! grep -Fq 'https://packages.mozilla.org/apt' <<<"$THUNDERBIRD_POLICY"; then
+  echo "Mozilla APT Thunderbird candidate is unavailable; leaving any Snap installed." >&2
+  exit 1
+fi
+
+if command -v snap >/dev/null 2>&1 && snap list thunderbird >/dev/null 2>&1; then
+  echo "Removing Thunderbird Snap while preserving its automatic Snap backup..."
+  sudo snap remove thunderbird
+fi
+
+echo "Installing Thunderbird from Mozilla APT..."
+sudo apt install -y thunderbird
+
+THUNDERBIRD_INSTALLED=$(dpkg-query -W -f='${Version}' thunderbird 2>/dev/null || true)
+if [[ "$THUNDERBIRD_INSTALLED" != "$THUNDERBIRD_CANDIDATE" ]]; then
+  echo "Thunderbird APT installation could not be verified against Mozilla's repository." >&2
+  exit 1
+fi
+
+sudo apt-mark manual thunderbird
+echo "Mozilla APT Thunderbird installation verified."
+
 # === Install nvm (Node Version Manager) ===
 export NVM_DIR="$HOME/.nvm"
 

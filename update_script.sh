@@ -3,7 +3,6 @@
 set -euo pipefail
 
 echo "=== Starting System Update ==="
-sudo apt update
 
 # Verify Mozilla Firefox repository is configured
 echo "Checking Firefox repository..."
@@ -24,6 +23,33 @@ if [[ "$MOZILLA_SOURCE_CONFIGURED" != true ]]; then
     exit 1
 fi
 
+# Keep Ubuntu's Thunderbird Snap transition package out of APT upgrades.
+# The official Mozilla APT repository can still provide the real package.
+sudo tee /etc/apt/preferences.d/mozilla-thunderbird >/dev/null <<'EOF'
+Package: thunderbird
+Pin: release o=Ubuntu
+Pin-Priority: -1
+EOF
+
+THUNDERBIRD_INSTALLED=false
+if dpkg-query -W -f='${Status}' thunderbird 2>/dev/null | grep -q 'install ok installed'; then
+    THUNDERBIRD_INSTALLED=true
+fi
+
+THUNDERBIRD_SOURCE_CONFIGURED=false
+for source_file in \
+    /etc/apt/sources.list.d/thunderbird.list \
+    /etc/apt/sources.list.d/thunderbird.sources; do
+    if [[ -f "$source_file" ]] &&
+        grep -q 'packages.mozilla.org/apt' "$source_file" &&
+        grep -q 'thunderbird-deb' "$source_file"; then
+        THUNDERBIRD_SOURCE_CONFIGURED=true
+        break
+    fi
+done
+
+sudo apt update
+
 # Upgrade installed packages
 echo "Upgrading packages..."
 sudo apt upgrade -y
@@ -32,6 +58,24 @@ sudo apt upgrade -y
 echo "Ensuring Mozilla Firefox is installed..."
 sudo apt install -y firefox
 sudo apt-mark manual firefox
+
+# Upgrade only the installed Thunderbird APT package from Mozilla's repository.
+# This script does not refresh or install the Thunderbird Snap.
+if [[ "$THUNDERBIRD_INSTALLED" == true && "$THUNDERBIRD_SOURCE_CONFIGURED" == true ]]; then
+    THUNDERBIRD_POLICY=$(apt-cache policy thunderbird)
+    THUNDERBIRD_CANDIDATE=$(awk '/Candidate:/ { print $2; exit }' <<<"$THUNDERBIRD_POLICY")
+    if [[ -z "$THUNDERBIRD_CANDIDATE" || "$THUNDERBIRD_CANDIDATE" == "(none)" ]] ||
+        ! grep -Fq 'https://packages.mozilla.org/apt' <<<"$THUNDERBIRD_POLICY"; then
+        echo "ERROR: Mozilla APT Thunderbird candidate is unavailable." >&2
+        exit 1
+    fi
+
+    echo "Updating Thunderbird from Mozilla APT..."
+    sudo apt install -y --only-upgrade thunderbird
+    sudo apt-mark manual thunderbird
+else
+    echo "Skipping Thunderbird update: Mozilla APT Thunderbird is not installed and configured."
+fi
 
 # Automatically remove unused packages
 echo "Removing unused packages..."
