@@ -563,7 +563,6 @@ if ! dpkg -s chatgpt >/dev/null 2>&1; then
     fi
     sudo apt install -y "$CHATGPT_TMP_DIR/chatgpt.deb"
     rm -rf -- "$CHATGPT_TMP_DIR"
-    sudo apt update
   else
     echo "Skipping ChatGPT: the official package supports Ubuntu 24.04/26.04 on amd64 and arm64."
   fi
