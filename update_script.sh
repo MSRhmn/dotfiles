@@ -24,12 +24,20 @@ if [[ "$MOZILLA_SOURCE_CONFIGURED" != true ]]; then
 fi
 
 # Keep Ubuntu's Thunderbird Snap transition package out of APT upgrades.
-# The official Mozilla APT repository can still provide the real package.
-sudo tee /etc/apt/preferences.d/mozilla-thunderbird >/dev/null <<'EOF'
+# Only write the preference file when it is missing or has changed.
+THUNDERBIRD_APT_PIN_FILE=/etc/apt/preferences.d/mozilla-thunderbird
+THUNDERBIRD_APT_PIN_CONTENT=$(cat <<'EOF'
 Package: thunderbird
 Pin: release o=Ubuntu
 Pin-Priority: -1
 EOF
+)
+
+if [[ ! -f "$THUNDERBIRD_APT_PIN_FILE" ]] ||
+    [[ "$(<"$THUNDERBIRD_APT_PIN_FILE")" != "$THUNDERBIRD_APT_PIN_CONTENT" ]]; then
+    printf '%s\n' "$THUNDERBIRD_APT_PIN_CONTENT" |
+        sudo tee "$THUNDERBIRD_APT_PIN_FILE" >/dev/null
+fi
 
 THUNDERBIRD_INSTALLED=false
 if dpkg-query -W -f='${Status}' thunderbird 2>/dev/null | grep -q 'install ok installed'; then
